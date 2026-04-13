@@ -1,0 +1,166 @@
+import React, { useState } from 'react';
+import { Terminal, Download, Cpu, Code, CheckCircle, ArrowRight, Laptop, Settings } from 'lucide-react';
+
+const App = () => {
+  const [activeStep, setActiveStep] = useState(0);
+
+  const steps = [
+    {
+      title: "Preparativos",
+      icon: <Laptop className="w-6 h-6" />,
+      content: (
+        <div className="space-y-4">
+          <p className="text-gray-700">Antes de empezar, asegurate de tener instalado:</p>
+          <ul className="list-disc ml-6 space-y-2 text-gray-600">
+            <li><strong>VS Code:</strong> El editor de código.</li>
+            <li><strong>Python:</strong> Descargalo de python.org.</li>
+            <li><strong>Driver CH340:</strong> Es el chip que permite que tu PC reconozca la placa (fijate atrás de tu placa, dice Lolin/CH340).</li>
+          </ul>
+        </div>
+      )
+    },
+    {
+      title: "PlatformIO",
+      icon: <Settings className="w-6 h-6" />,
+      content: (
+        <div className="space-y-4">
+          <p className="text-gray-700">En VS Code, andá a la sección de extensiones (el icono de cuadraditos) y buscá <strong>PlatformIO IDE</strong>. Instalalo y esperá a que aparezca el icono de la hormiga en la barra lateral.</p>
+          <div className="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-500">
+            <p className="text-sm text-blue-700 font-bold">Dato útil:</p>
+            <p className="text-sm text-blue-600">PlatformIO gestiona las librerías y placas por vos, ¡es mucho más cómodo!</p>
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Firmware MicroPython",
+      icon: <Download className="w-6 h-6" />,
+      content: (
+        <div className="space-y-4">
+          <p className="text-gray-700">Para que la placa entienda Python, hay que "flashearla":</p>
+          <ol className="list-decimal ml-6 space-y-2 text-gray-600">
+            <li>Bajate el archivo <code className="bg-gray-100 px-1 rounded">.bin</code> de la web oficial de MicroPython (sección ESP8266).</li>
+            <li>En la terminal de PlatformIO, usaremos <code className="bg-gray-100 px-1 rounded">esptool</code> para borrar la placa y subir el firmware.</li>
+          </ol>
+          <div className="bg-gray-900 text-green-400 p-3 rounded font-mono text-xs overflow-x-auto">
+            # Borrar memoria<br/>
+            esptool.py --port COM3 erase_flash<br/><br/>
+            # Subir firmware<br/>
+            esptool.py --port COM3 --baud 460800 write_flash --flash_size=detect 0 mi_firmware.bin
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Tu Primer Código",
+      icon: <Code className="w-6 h-6" />,
+      content: (
+        <div className="space-y-4">
+          <p className="text-gray-700">Crea un archivo llamado <code className="font-bold">main.py</code>. Este código hará parpadear el LED integrado de la placa:</p>
+          <pre className="bg-gray-800 text-white p-4 rounded-lg text-sm overflow-x-auto">
+{`from machine import Pin
+import time
+
+# En la NodeMCU V3, el LED suele estar en el pin 2
+led = Pin(2, Pin.OUT)
+
+while True:
+    led.value(0) # Encendido (lógica invertida)
+    print("LED ON")
+    time.sleep(1)
+    led.value(1) # Apagado
+    print("LED OFF")
+    time.sleep(1)`}
+          </pre>
+          <p className="text-sm text-gray-500 italic">Nota: En muchas placas ESP8266, el valor 0 enciende el LED azul integrado.</p>
+        </div>
+      )
+    }
+  ];
+
+  return (
+    <div className="min-h-screen bg-gray-50 p-4 md:p-8 font-sans">
+      <div className="max-w-4xl mx-auto">
+        {/* Header */}
+        <header className="text-center mb-12">
+          <div className="flex justify-center mb-4">
+            <div className="bg-indigo-600 p-3 rounded-2xl shadow-lg">
+              <Cpu className="text-white w-10 h-10" />
+            </div>
+          </div>
+          <h1 className="text-4xl font-extrabold text-gray-900 mb-2">Guía MicroPython</h1>
+          <p className="text-xl text-gray-600 italic underline decoration-indigo-300">De novato a experto con tu NodeMCU V3</p>
+        </header>
+
+        {/* Steps Navigation */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-8">
+          {steps.map((step, idx) => (
+            <button
+              key={idx}
+              onClick={() => setActiveStep(idx)}
+              className={`p-4 rounded-xl flex flex-col items-center transition-all ${
+                activeStep === idx 
+                ? 'bg-indigo-600 text-white shadow-md scale-105' 
+                : 'bg-white text-gray-500 hover:bg-gray-100 border border-gray-200'
+              }`}
+            >
+              {step.icon}
+              <span className="text-xs mt-2 font-bold uppercase tracking-wider">{step.title}</span>
+            </button>
+          ))}
+        </div>
+
+        {/* Content Area */}
+        <div className="bg-white rounded-3xl shadow-xl p-8 border border-gray-100 min-h-[300px]">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="bg-indigo-100 p-2 rounded-lg text-indigo-600">
+              {steps[activeStep].icon}
+            </div>
+            <h2 className="text-2xl font-bold text-gray-800 underline decoration-indigo-200">
+              Paso {activeStep + 1}: {steps[activeStep].title}
+            </h2>
+          </div>
+          
+          <div className="animate-in fade-in duration-500">
+            {steps[activeStep].content}
+          </div>
+
+          <div className="mt-12 flex justify-between items-center pt-6 border-t border-gray-100">
+            <button 
+              disabled={activeStep === 0}
+              onClick={() => setActiveStep(prev => prev - 1)}
+              className={`px-4 py-2 rounded-lg font-medium ${activeStep === 0 ? 'text-gray-300 cursor-not-allowed' : 'text-indigo-600 hover:bg-indigo-50'}`}
+            >
+              Atrás
+            </button>
+            <div className="flex gap-1">
+              {steps.map((_, i) => (
+                <div key={i} className={`h-1.5 w-6 rounded-full ${i === activeStep ? 'bg-indigo-600' : 'bg-gray-200'}`} />
+              ))}
+            </div>
+            <button 
+              onClick={() => activeStep < steps.length - 1 ? setActiveStep(prev => prev + 1) : null}
+              className={`flex items-center gap-2 px-6 py-2 rounded-xl font-bold transition-all ${
+                activeStep === steps.length - 1 
+                ? 'bg-green-500 text-white cursor-default' 
+                : 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-lg'
+              }`}
+            >
+              {activeStep === steps.length - 1 ? '¡Listo!' : 'Siguiente'}
+              {activeStep !== steps.length - 1 && <ArrowRight className="w-4 h-4" />}
+              {activeStep === steps.length - 1 && <CheckCircle className="w-4 h-4" />}
+            </button>
+          </div>
+        </div>
+
+        {/* Footer info for students */}
+        <footer className="mt-12 text-center text-gray-400 text-sm">
+          <p>Material educativo diseñado para la clase de Robótica / IoT</p>
+          <p>© 2026 - ¡A programar se ha dicho!</p>
+        </footer>
+      </div>
+    </div>
+  );
+};
+
+export default App;
